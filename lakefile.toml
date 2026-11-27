@@ -1,10 +1,10 @@
-name = "my_lean_verified_compiler"
+name = "lean-verified-compiler"
 version = "0.1.0"
-defaultTargets = ["my_lean_verified_compiler"]
+defaultTargets = ["lean-verified-compiler"]
 
 [[lean_lib]]
-name = "MyLeanVerifiedCompiler"
+name = "LeanVerifiedCompiler"
 
 [[lean_exe]]
-name = "my_lean_verified_compiler"
+name = "lean-verified-compiler"
 root = "Main"

@@ -1,6 +1,5 @@
--- import MyLeanVerifiedCompiler
+import LeanVerifiedCompiler
 
--- def main : IO Unit :=
---   IO.println s!"Hello, {hello}!"
-
-#eval 1 + 2
+#eval (1: Val) + 2
+#eval (0xFFFFFFFF: Val) + 1
+#eval (-1 : Val)
