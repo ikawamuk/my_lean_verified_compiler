@@ -1,0 +1,10 @@
+name = "my_lean_verified_compiler"
+version = "0.1.0"
+defaultTargets = ["my_lean_verified_compiler"]
+
+[[lean_lib]]
+name = "MyLeanVerifiedCompiler"
+
+[[lean_exe]]
+name = "my_lean_verified_compiler"
+root = "Main"
