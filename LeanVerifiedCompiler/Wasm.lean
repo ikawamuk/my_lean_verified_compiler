@@ -41,6 +41,18 @@ inductive Steps : Config → Config → Prop where
     ∀ (cfg : Config), Steps cfg cfg
   | step :
     ∀ (cfg1 cfg2 cfg3 : Config),
-    Step cfg1 cfg2 → Steps cfg2 cfg3 → Steps cfg1 cfg
+    Step cfg1 cfg2 → Steps cfg2 cfg3 → Steps cfg1 cfg3
+
+theorem Steps.trans :
+    ∀ (cfg1 cfg2 cfg3 : Config),
+    Steps cfg1 cfg2 → Steps cfg2 cfg3 → Steps cfg1 cfg3 := by
+  intro cfg1 cfg2 cfg3 h12 h23
+  induction h12 with
+  | refl =>
+    exact h23
+  | step _ _ _ hstep _ ih =>
+    apply Steps.step
+    · exact hstep
+    exact ih h23
 
 end Wasm
