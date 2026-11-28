@@ -54,8 +54,20 @@ theorem copileStmt_correct :
   Wasm.Steps
     ⟨Compile.compileStmt stmt ++ cs, ρ, s⟩
     ⟨cs, ρ', s⟩ := by
-  sorry
-
-
+  intro stmt cs ρ ρ' s eh
+  induction eh generalizing cs s with
+  | skip ρ =>
+    simp only [Compile.compileStmt, List.nil_append]
+    apply Wasm.Steps.refl
+  | assign n e ρ =>
+    simp only [Compile.compileStmt, List.append_assoc]
+    apply Wasm.Steps.trans _ _ _ (compileExpr_correct _ _ _ _)
+    apply Wasm.Steps.step
+    · apply Wasm.Step.localSet
+    apply Wasm.Steps.refl
+  | seq stmt1 stmt2 ρ ρ' ρ'' eh1 eh2 ih1 ih2 =>
+    simp only [Compile.compileStmt, List.append_assoc]
+    apply Wasm.Steps.trans _ _ _ (ih1 _ _)
+    apply ih2
 
 end Correctness
