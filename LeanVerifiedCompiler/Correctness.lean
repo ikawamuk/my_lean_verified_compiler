@@ -47,4 +47,15 @@ theorem compileExpr_correct :
 
 #print axioms compileExpr_correct
 
+theorem copileStmt_correct :
+  ∀ (stmt : Source.Stmt) (cs : List Wasm.Instr)
+  (ρ ρ' : Source.Env) (s : Wasm.Stack),
+  Source.Exec stmt ρ ρ' →
+  Wasm.Steps
+    ⟨Compile.compileStmt stmt ++ cs, ρ, s⟩
+    ⟨cs, ρ', s⟩ := by
+  sorry
+
+
+
 end Correctness
