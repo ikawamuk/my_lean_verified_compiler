@@ -3,6 +3,9 @@ import LeanVerifiedCompiler.Common
 namespace Wasm
 
 abbrev LocalIdx := Nat
+abbrev Locals := LocalIdx → Common.Val
+abbrev Stack := List Common.Val
+abbrev LabelIdx := Nat
 
 inductive Instr where
   | i32Const : Common.Val → Instr
@@ -10,11 +13,10 @@ inductive Instr where
   | localSet : LocalIdx → Instr
   | i32Add : Instr
   | ifElse : List Instr → List Instr → Instr
-  | label : List Instr → Instr
+  | loop : List Instr → Instr
+  | br : LabelIdx → Instr
+  | label : Stack → List Instr → List Instr → Instr
   deriving Repr
-
-abbrev Locals := LocalIdx → Common.Val
-abbrev Stack := List Common.Val
 
 structure Config where
   cont : List Instr
@@ -39,16 +41,22 @@ inductive Step : Config → Config → Prop where
     Step ⟨.i32Add :: cs, ρ, v2 :: v1 :: s⟩ ⟨cs, ρ, (v1 + v2) :: s⟩
   | ifTrue :
     ∀ (v : Common.Val) (ts fs cs : List Instr) (ρ : Locals) (s : Stack),
-    v ≠ 0 → Step ⟨.ifElse ts fs :: cs, ρ, v :: s⟩ ⟨.label ts :: cs, ρ, s⟩
+    v ≠ 0 → Step ⟨.ifElse ts fs :: cs, ρ, v :: s⟩ ⟨.label s [] ts :: cs, ρ, s⟩
   | ifFalse :
     ∀ (v : Common.Val) (ts fs cs : List Instr) (ρ : Locals) (s : Stack),
-    v = 0 → Step ⟨.ifElse ts fs :: cs, ρ, v :: s⟩ ⟨.label fs :: cs, ρ, s⟩
+    v = 0 → Step ⟨.ifElse ts fs :: cs, ρ, v :: s⟩ ⟨.label s [] fs :: cs, ρ, s⟩
+  | loop :
+    ∀ (bs cs : List Instr) (ρ : Locals) (s : Stack),
+    Step ⟨.loop bs :: cs, ρ, s⟩ ⟨.label s [.loop bs] bs :: cs, ρ, s⟩
   | labelStep :
-    ∀ (bs bs' cs : List Instr) (ρ ρ' : Locals)  (s s' : Stack),
-    Step ⟨bs, ρ, s⟩ ⟨bs', ρ', s'⟩ → Step ⟨.label bs :: cs, ρ, s⟩ ⟨.label bs' :: cs, ρ', s'⟩
+    ∀ (bs bs' ks cs : List Instr) (ρ ρ' : Locals)  (s s' s0 : Stack),
+    Step ⟨bs, ρ, s⟩ ⟨bs', ρ', s'⟩ → Step ⟨.label s0 ks bs :: cs, ρ, s⟩ ⟨.label s0 ks bs' :: cs, ρ', s'⟩
+  | labelBr0 :
+    ∀ (bs ks cs : List Instr) (ρ : Locals) (s0 s : Stack),
+    Step ⟨.label s0 ks (.br 0 :: bs) :: cs, ρ, s⟩ ⟨ks ++ cs, ρ, s0⟩
   | labelEnd :
-    ∀ (cs : List Instr) (ρ : Locals) (s : Stack),
-    Step ⟨.label [] :: cs, ρ, s⟩ ⟨cs, ρ, s⟩
+    ∀ (ks cs : List Instr) (ρ : Locals) (s0 s : Stack),
+    Step ⟨.label s0 ks [] :: cs, ρ, s⟩ ⟨cs, ρ, s⟩
 
 
 inductive Steps : Config → Config → Prop where
@@ -71,18 +79,18 @@ theorem Steps.trans :
     exact ih h23
 
 theorem Steps.lift :
-    ∀ (cs : List Instr) (cfg1 cfg2 : Config),
+    ∀ (ks cs : List Instr) (s0 : Stack) (cfg1 cfg2 : Config),
    Steps cfg1 cfg2 →
    Steps
-    ⟨.label cfg1.cont :: cs, cfg1.locals, cfg1.stack⟩
-    ⟨.label cfg2.cont :: cs, cfg2.locals, cfg2.stack⟩ := by
-  intro cs cfg1 cfg2 h
+    ⟨.label s0 ks cfg1.cont :: cs, cfg1.locals, cfg1.stack⟩
+    ⟨.label s0 ks cfg2.cont :: cs, cfg2.locals, cfg2.stack⟩ := by
+  intro ks cs s0 cfg1 cfg2 h
   induction h with
   | refl cfg =>
     apply Steps.refl
   | step cfg1 cfg2 cfg3 h12 h23 ih =>
     apply Steps.step
-    · apply Step.labelStep _ _ _ _ _ _ _ h12
+    · apply Step.labelStep _ _ _ _ _ _ _ _ _ h12
     exact ih
 
 
