@@ -69,6 +69,31 @@ theorem compileStmt_correct :
     simp only [Compile.compileStmt, List.append_assoc]
     apply Wasm.Steps.trans _ _ _ (ih1 _ _)
     apply ih2
+  | ifTrue stmt1 stmt2 e ρ ρ' hne ej ih =>
+    simp only [Compile.compileStmt, List.append_assoc]
+    apply Wasm.Steps.trans _ _ _ (compileExpr_correct _ _ _ _)
+    apply Wasm.Steps.step
+    · apply Wasm.Step.ifTrue
+      exact hne
+    have hb := Wasm.Steps.lift cs _ _ (ih [] s)
+    simp only [List.append_nil] at hb
+    apply Wasm.Steps.trans _ _ _ hb
+    apply Wasm.Steps.step
+    · apply Wasm.Step.labelEnd
+    apply Wasm.Steps.refl
+  | ifFalse stmt1 stmt2 e ρ ρ' heq ej ih =>
+    simp only [Compile.compileStmt, List.append_assoc]
+    apply Wasm.Steps.trans _ _ _ (compileExpr_correct _ _ _ _)
+    apply Wasm.Steps.step
+    · apply Wasm.Step.ifFalse
+      exact heq
+    have hb := Wasm.Steps.lift cs _ _ (ih [] s)
+    simp only [List.append_nil] at hb
+    apply Wasm.Steps.trans _ _ _ hb
+    apply Wasm.Steps.step
+    · apply Wasm.Step.labelEnd
+    apply Wasm.Steps.refl
+  
 
 #print axioms compileStmt_correct
 

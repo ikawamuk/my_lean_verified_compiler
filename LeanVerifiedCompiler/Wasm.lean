@@ -70,4 +70,22 @@ theorem Steps.trans :
     · exact hstep
     exact ih h23
 
+theorem Steps.lift :
+    ∀ (cs : List Instr) (cfg1 cfg2 : Config),
+   Steps cfg1 cfg2 →
+   Steps
+    ⟨.label cfg1.cont :: cs, cfg1.locals, cfg1.stack⟩
+    ⟨.label cfg2.cont :: cs, cfg2.locals, cfg2.stack⟩ := by
+  intro cs cfg1 cfg2 h
+  induction h with
+  | refl cfg =>
+    apply Steps.refl
+  | step cfg1 cfg2 cfg3 h12 h23 ih =>
+    apply Steps.step
+    · apply Step.labelStep _ _ _ _ _ _ _ h12
+    exact ih
+
+
+
+
 end Wasm
