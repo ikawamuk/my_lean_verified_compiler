@@ -47,7 +47,7 @@ theorem compileExpr_correct :
 
 #print axioms compileExpr_correct
 
-theorem copileStmt_correct :
+theorem compileStmt_correct :
   ∀ (stmt : Source.Stmt) (cs : List Wasm.Instr)
   (ρ ρ' : Source.Env) (s : Wasm.Stack),
   Source.Exec stmt ρ ρ' →
@@ -69,5 +69,7 @@ theorem copileStmt_correct :
     simp only [Compile.compileStmt, List.append_assoc]
     apply Wasm.Steps.trans _ _ _ (ih1 _ _)
     apply ih2
+
+#print axioms compileStmt_correct
 
 end Correctness
