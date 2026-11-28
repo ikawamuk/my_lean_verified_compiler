@@ -5,3 +5,4 @@ import LeanVerifiedCompiler.Common
 import LeanVerifiedCompiler.Wasm
 import LeanVerifiedCompiler.Source
 import LeanVerifiedCompiler.Compile
+import LeanVerifiedCompiler.Wat

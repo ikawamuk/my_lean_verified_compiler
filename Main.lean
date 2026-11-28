@@ -1,5 +1,9 @@
 import LeanVerifiedCompiler
 
-#eval (1: Common.Val) + 2
-#eval (0xFFFFFFFF: Common.Val) + 1
-#eval (-1 : Common.Val)
+def main : IO Unit := do
+  let prog := Source.sum3
+  let wat := Wat.moduleToWat
+    (Compile.maxVarStmt prog + 1)
+    (Compile.compileStmt prog)
+  IO.FS.createDirAll "out"
+  IO.FS.writeFile "out/sum3.wat" wat
