@@ -1,5 +1,7 @@
 import LeanVerifiedCompiler.Common
 
+namespace Wasm
+
 abbrev LocalIdx := Nat
 
 inductive Instr where
@@ -40,3 +42,5 @@ inductive Steps : Config → Config → Prop where
   | step :
     ∀ (cfg1 cfg2 cfg3 : Config),
     Step cfg1 cfg2 → Steps cfg2 cfg3 → Steps cfg1 cfg
+
+end Wasm

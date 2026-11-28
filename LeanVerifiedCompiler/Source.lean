@@ -1,5 +1,7 @@
 import LeanVerifiedCompiler.Common
 
+namespace Source
+
 abbrev Name := Nat
 
 inductive Expr where
@@ -21,3 +23,5 @@ def evalExpr (e: Expr) (ρ: Env) : Common.Val :=
 #eval evalExpr
   (.add (.var 0) (.lit 1))
   (fun x => if x == 0 then 43 else 0)
+
+end Source

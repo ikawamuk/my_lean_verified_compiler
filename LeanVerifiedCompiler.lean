@@ -2,3 +2,6 @@
 -- Import modules here that should be built as part of the library.
 import LeanVerifiedCompiler.Basic
 import LeanVerifiedCompiler.Common
+import LeanVerifiedCompiler.Wasm
+import LeanVerifiedCompiler.Source
+import LeanVerifiedCompiler.Compile
