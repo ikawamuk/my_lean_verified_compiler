@@ -6,3 +6,4 @@ import LeanVerifiedCompiler.Wasm
 import LeanVerifiedCompiler.Source
 import LeanVerifiedCompiler.Compile
 import LeanVerifiedCompiler.Wat
+import LeanVerifiedCompiler.Syntax

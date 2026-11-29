@@ -5,13 +5,21 @@ namespace Wat
 def indent (depth : Nat) : String :=
   String.ofList (List.replicate (depth * 2) ' ')
 
+def binOpToWat (op : Common.BinOp) : String :=
+  match op with
+  | .add => "i32.add"
+  | .sub => "i32.sub"
+  | .mul => "i32.mul"
+  | .shrS => "i32.shr_s"
+  | .ltS => "i32.lt_s"
+
 def instrToWat (c : Wasm.Instr) (depth : Nat) : String :=
   let pad := indent depth
   match c with
   | .i32Const v => pad ++ "i32.const " ++ toString v.toNat
   | .localGet i => pad ++ "local.get " ++ toString i
   | .localSet i => pad ++ "local.set " ++ toString i
-  | .i32Add => pad ++ "i32.add"
+  | .i32BinOp op => pad ++ binOpToWat op
   | .ifElse ts fs =>
     pad ++ "if\n" ++
     String.intercalate "\n" (ts.map (fun i => instrToWat i (depth + 1))) ++ "\n" ++

@@ -7,7 +7,7 @@ abbrev Name := Nat
 inductive Expr where
   | lit : Common.Val → Expr
   | var : Name → Expr
-  | add : Expr → Expr → Expr
+  | binOp : Common.BinOp → Expr → Expr → Expr
   deriving Repr
 
 -- #eval Expr.add (.var 0) (.lit 1)
@@ -18,10 +18,10 @@ def evalExpr (e: Expr) (ρ: Env) : Common.Val :=
   match e with
   | .lit v => v
   | .var n => ρ n
-  | .add e1 e2 => evalExpr e1 ρ + evalExpr e2 ρ
+  | .binOp op e1 e2 => Common.evalBinOp op (evalExpr e1 ρ) (evalExpr e2 ρ)
 
 #eval evalExpr
-  (.add (.var 0) (.lit 1))
+  (.binOp .add (.var 0) (.lit 1))
   (fun x => if x == 0 then 43 else 0)
 
 inductive Stmt where
@@ -34,8 +34,8 @@ inductive Stmt where
 
 def sum3 : Stmt :=
   .seq
-    (.assign 0 (.add (.var 0) (.var 1)))
-    (.assign 0 (.add (.var 0) (.var 2)))
+    (.assign 0 (.binOp .add (.var 0) (.var 1)))
+    (.assign 0 (.binOp .add (.var 0) (.var 2)))
 
 def logicalNot : Stmt :=
   .ifElse (.var 0)
@@ -47,8 +47,8 @@ def mul : Stmt :=
     (.assign 0 (.lit 0))
     (.whileLoop (.var 2)
       (.seq
-        (.assign 0 (.add (.var 0) (.var 1)))
-        (.assign 2 (.add (.var 2) (.lit (-1))))
+        (.assign 0 (.binOp .add (.var 0) (.var 1)))
+        (.assign 2 (.binOp .add (.var 2) (.lit (-1))))
       ))
 
 def update (ρ : Env) (n : Name) (v : Common.Val) : Env :=

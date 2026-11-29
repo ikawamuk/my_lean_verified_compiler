@@ -4,7 +4,7 @@ namespace Correctness
 
 example : ∀ (ρ : Source.Env),
     Wasm.Steps
-      ⟨Compile.compileExpr (.add (.var 0) (.lit 1)), ρ, []⟩
+      ⟨Compile.compileExpr (.binOp .add (.var 0) (.lit 1)), ρ, []⟩
       ⟨[], ρ, [ρ 0 + 1]⟩ := by
   intro ρ
   simp only [Compile.compileExpr]
@@ -13,7 +13,7 @@ example : ∀ (ρ : Source.Env),
   apply Wasm.Steps.step
   · apply Wasm.Step.i32Const
   apply Wasm.Steps.step
-  · apply Wasm.Step.i32Add
+  · apply Wasm.Step.i32BinOp
   apply Wasm.Steps.refl
 
 theorem compileExpr_correct :
@@ -36,13 +36,13 @@ theorem compileExpr_correct :
     apply Wasm.Steps.step
     · apply Wasm.Step.localGet
     apply Wasm.Steps.refl
-  | add e1 e2 ih1 ih2 =>
+  | binOp op e1 e2 ih1 ih2 =>
     intro cs ρ s
     simp only [Compile.compileExpr, Source.evalExpr, List.append_assoc]
     apply Wasm.Steps.trans _ _ _ (ih1 _ _ _)
     apply Wasm.Steps.trans _ _ _ (ih2 _ _ _)
     apply Wasm.Steps.step
-    · apply Wasm.Step.i32Add
+    · apply Wasm.Step.i32BinOp
     apply Wasm.Steps.refl
 
 #print axioms compileExpr_correct
