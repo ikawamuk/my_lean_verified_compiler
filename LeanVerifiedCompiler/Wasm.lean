@@ -54,6 +54,9 @@ inductive Step : Config → Config → Prop where
   | labelBr0 :
     ∀ (bs ks cs : List Instr) (ρ : Locals) (s0 s : Stack),
     Step ⟨.label s0 ks (.br 0 :: bs) :: cs, ρ, s⟩ ⟨ks ++ cs, ρ, s0⟩
+  | labelBrD :
+    ∀ (bs ks cs : List Instr) (d : LabelIdx) (ρ : Locals) (s0 s : Stack),
+    Step ⟨.label s0 ks (.br (d + 1) :: bs) :: cs, ρ, s⟩ ⟨.br d :: cs, ρ, s0⟩
   | labelEnd :
     ∀ (ks cs : List Instr) (ρ : Locals) (s0 s : Stack),
     Step ⟨.label s0 ks [] :: cs, ρ, s⟩ ⟨cs, ρ, s⟩

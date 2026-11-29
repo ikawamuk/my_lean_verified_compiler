@@ -75,7 +75,7 @@ theorem compileStmt_correct :
     apply Wasm.Steps.step
     · apply Wasm.Step.ifTrue
       exact hne
-    have hb := Wasm.Steps.lift cs _ _ (ih [] s)
+    have hb := Wasm.Steps.lift [] cs s _ _ (ih [] s)
     simp only [List.append_nil] at hb
     apply Wasm.Steps.trans _ _ _ hb
     apply Wasm.Steps.step
@@ -87,13 +87,49 @@ theorem compileStmt_correct :
     apply Wasm.Steps.step
     · apply Wasm.Step.ifFalse
       exact heq
-    have hb := Wasm.Steps.lift cs _ _ (ih [] s)
+    have hb := Wasm.Steps.lift [] cs s _ _ (ih [] s)
     simp only [List.append_nil] at hb
     apply Wasm.Steps.trans _ _ _ hb
     apply Wasm.Steps.step
     · apply Wasm.Step.labelEnd
     apply Wasm.Steps.refl
-  
+  | whileTrue stmt e ρ ρ' ρ'' hne eh1 eh2 ih1 ih2 =>
+    simp only [Compile.compileStmt]
+    apply Wasm.Steps.step
+    · apply Wasm.Step.loop
+    apply Wasm.Steps.trans _ _ _
+      (Wasm.Steps.lift _ _ _ _ _ (compileExpr_correct _ _ _ _))
+    dsimp only
+    apply Wasm.Steps.step
+    · apply Wasm.Step.labelStep
+      apply Wasm.Step.ifTrue
+      exact hne
+    apply Wasm.Steps.trans _ _ _
+      (Wasm.Steps.lift _ _ _ _ _ (Wasm.Steps.lift _ _ _ _ _ (ih1 _ _)))
+    dsimp only
+    apply Wasm.Steps.step
+    · apply Wasm.Step.labelStep
+      apply Wasm.Step.labelBrD
+    apply Wasm.Steps.step
+    · apply Wasm.Step.labelBr0
+    apply ih2
+  | whileFalse stmt e ρ heq =>
+    simp only [Compile.compileStmt]
+    apply Wasm.Steps.step
+    · apply Wasm.Step.loop
+    apply Wasm.Steps.trans _ _ _
+      (Wasm.Steps.lift _ _ _ _ _ (compileExpr_correct _ _ _ _))
+    dsimp only
+    apply Wasm.Steps.step
+    · apply Wasm.Step.labelStep
+      apply Wasm.Step.ifFalse
+      exact heq
+    apply Wasm.Steps.step
+    · apply Wasm.Step.labelStep
+      apply Wasm.Step.labelEnd
+    apply Wasm.Steps.step
+    · apply Wasm.Step.labelEnd
+    apply Wasm.Steps.refl
 
 #print axioms compileStmt_correct
 
