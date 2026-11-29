@@ -5,10 +5,10 @@ namespace Syntax
 declare_syntax_cat iexpr
 syntax num : iexpr
 syntax ident : iexpr
-syntax:65 iexpr:65 " + " iexpr:66 : iexpr
+
 syntax "(" iexpr ")" : iexpr
 syntax "e{" iexpr "}" : term
-
+syntax:65 iexpr:65 " + " iexpr:66 : iexpr
 syntax:65 iexpr:65 " - " iexpr:66 : iexpr
 syntax:70 iexpr:70 " * " iexpr:71 : iexpr
 syntax:60 iexpr:60 " >> " iexpr:61 : iexpr
@@ -18,7 +18,7 @@ macro_rules
   | `(e{ $v:num }) => `(Source.Expr.lit $v)
   | `(e{ $n:ident }) => `(Source.Expr.var $n)
   | `(e{ ($e:iexpr) }) => `(e{ $e })
-  | `(e{ $e1:iexpr + $e2:iexpr }) => `(Source.Expr.add e{ $e1 } e{ $e2 })
+  | `(e{ $e1:iexpr + $e2:iexpr }) => `(Source.Expr.binOp Common.BinOp.add e{ $e1 } e{ $e2 })
   | `(e{ $e1:iexpr - $e2:iexpr }) => `(Source.Expr.binOp Common.BinOp.sub e{ $e1 } e{ $e2 })
   | `(e{ $e1:iexpr * $e2:iexpr }) => `(Source.Expr.binOp Common.BinOp.mul e{ $e1 } e{ $e2 })
   | `(e{ $e1:iexpr >> $e2:iexpr }) => `(Source.Expr.binOp Common.BinOp.shrS e{ $e1 } e{ $e2 })

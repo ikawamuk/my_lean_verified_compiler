@@ -6,3 +6,4 @@ def compileToWat (prog : Source.Stmt) : String :=
 def main : IO Unit := do
   IO.FS.createDirAll "out"
   IO.FS.writeFile "out/gcd.wat" (compileToWat Gcd.prog)
+  IO.FS.writeFile "out/julia.wat" (compileToWat Julia.prog)
